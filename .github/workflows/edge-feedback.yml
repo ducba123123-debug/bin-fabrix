@@ -1,0 +1,31 @@
+name: Verify edge material photos and product pages
+on:
+  push:
+    branches: [edge-feedback-source]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archive and apply to original website
+        run: |
+          echo '6f5ba428f39601c6314d75717fce07451850b3d679e613586e8a53f833033b00  feedback-site.zip' | sha256sum -c -
+          cp feedback-site.zip "$RUNNER_TEMP/"
+          git switch -c edge-materials-and-page-cleanup 80d14cc59a987a96c681b932564f82c0a5e5888b
+          unzip -qo "$RUNNER_TEMP/feedback-site.zip"
+          test $(find anh/nep -name '*.jpg' | wc -l) -eq 4
+          grep -q 'anh/nep/pp.jpg' san-pham/nep-canh-pp/index.html
+          grep -q 'anh/nep/abs-da-sac.jpg' san-pham/nep-canh-abs/index.html
+          grep -q 'san-pham/nep-canh-pp/' sitemap.xml
+          if grep -Eq 'Mã màu|Mẫu sàn và catalogue SPC' san-pham/san-spc-hem-khoa/index.html; then exit 1; fi
+          if grep -Eq 'Giấy trang trí và màng PET|Ảnh thực tế' san-pham/mang-trang-tri-pet/index.html; then exit 1; fi
+          if grep -q 'k2canh.jpg' san-pham/mang-trang-tri-pvc/index.html; then exit 1; fi
+          git add anh/nep index.html san-pham sitemap.xml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Separate ABS, PP and PVC edge samples and simplify SPC and film pages'
+          git push origin HEAD:edge-materials-and-page-cleanup
