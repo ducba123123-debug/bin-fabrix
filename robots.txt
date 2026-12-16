@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ducba123123-debug.github.io/bin-fabrix/sitemap.xml
