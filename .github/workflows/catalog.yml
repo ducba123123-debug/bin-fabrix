@@ -1,0 +1,27 @@
+name: Prepare product galleries
+on:
+  push:
+    branches: [catalog-melamine]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archive and apply to original website
+        run: |
+          echo '68075547f2257918fba134daf8c5dddf44d9bd23735cfc3c625e824939884ceb  catalog-site.zip' | sha256sum -c -
+          cp catalog-site.zip "$RUNNER_TEMP/"
+          git switch -c product-galleries 9e6de3f043bf7d2c311ace76df954a670eb69802
+          unzip -qo "$RUNNER_TEMP/catalog-site.zip"
+          test $(find anh/catalog -name '*.webp' | wc -l) -eq 48
+          test $(find anh/melamine -name '*.webp' | wc -l) -eq 20
+          node --check melamine.js
+          git add anh/catalog anh/melamine index.html san-pham melamine.css melamine.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add filtered Melamine gallery and product catalogue images'
+          git push origin HEAD:product-galleries
