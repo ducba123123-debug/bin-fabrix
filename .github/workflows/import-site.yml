@@ -1,0 +1,23 @@
+name: Import BIN FABRIX site
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-site.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract original website
+        run: |
+          echo '1fec6d7289f9fbeb99bb534773062b0bcc2b02839d43e60004639f6e50995213  BIN-FABRIX-github-pages.zip' | sha256sum -c -
+          unzip -q BIN-FABRIX-github-pages.zip
+          test -s index.html
+          git rm BIN-FABRIX-github-pages.zip
+          git add .nojekyll index.html anh san-pham web-chung.css web-chung.js robots.txt sitemap.xml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Extract BIN FABRIX website for GitHub Pages'
+          git push origin HEAD:main
