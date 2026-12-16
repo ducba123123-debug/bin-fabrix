@@ -1,0 +1,45 @@
+.mel-gallery {
+  margin: 44px 5%;
+  color: #102c49;
+}
+.mel-gallery h2 { font-size: clamp(23px, 2.3vw, 32px); margin: 0 0 18px; }
+.mel-gallery button { font: inherit; color: inherit; cursor: pointer; background: white; }
+.mel-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.mel-tabs button {
+  border: 1px solid #ced6dd;
+  border-radius: 24px;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.mel-tabs button[aria-pressed=true] { background: #102c49; border-color: #102c49; color: white; }
+.mel-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(210px,45%),1fr)); gap: 20px 14px; }
+.mel-grid button { min-width: 0; text-align: left; border: 0; padding: 0 0 8px; }
+.mel-grid button[hidden] { display: none; }
+.mel-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 10px; background: #f5f5f3; }
+.mel-grid span { display: block; margin: 10px 0 3px; font-size: 13px; color: #566674; }
+.mel-grid button:hover strong { color: #b64700; }
+.mel-gallery dialog {
+  margin: auto;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  max-width: 94vw;
+  color: inherit;
+  text-align: center;
+  font-weight: 700;
+}
+.mel-gallery dialog::backdrop { background: #071929c9; }
+.mel-gallery dialog img { display: block; width: min(82vw,74vh,850px); margin-bottom: 10px; }
+.mel-gallery dialog button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  background: #102c49;
+  color: white;
+  font-size: 26px;
+}
