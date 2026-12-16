@@ -1,0 +1,28 @@
+name: Prepare catalogue covers and kitchens
+on:
+  push:
+    branches: [cover-kitchen-source]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify archive and apply to original website
+        run: |
+          echo '396fdba1eb6d4e145b7d5b36c78d1a8236382f3fda505af2363a30f6175ab9d4  product-covers.zip' | sha256sum -c -
+          cp product-covers.zip "$RUNNER_TEMP/"
+          git switch -c catalogue-covers-kitchens d014c045805b4780b8818452a4e68e90b5430604
+          unzip -qo "$RUNNER_TEMP/product-covers.zip"
+          test $(find anh/bia -name '*.jpg' | wc -l) -eq 9
+          test $(find anh/tu-bep -name '*.jpg' | wc -l) -eq 4
+          test -s san-pham/tu-bep-inox/index.html
+          grep -q 'san-pham/tu-bep-inox/' index.html
+          git add anh/bia anh/tu-bep index.html san-pham sitemap.xml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update catalogue covers, add kitchens and show edge details'
+          git push origin HEAD:catalogue-covers-kitchens
